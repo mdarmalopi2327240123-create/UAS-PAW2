@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroForge - Marketplace & Pemesanan Alat Pertanian Modern</title>
+
+  <!-- Tailwind CSS via Official CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            agrodark: '#0b1319',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            heading: ['"Space Grotesk"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="h-full flex flex-col bg-slate-50 text-slate-800">
+
+  <!-- ========================================================
+       TOP BAR: API CONNECTION & QUICK DEMO SHORTCUTS
+       ======================================================== -->
+  <div class="bg-slate-900 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Status Koneksi Backend -->
+      <div class="flex items-center gap-3">
+        <div id="backend-status-badge"
+          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 cursor-pointer hover:border-slate-500 transition-colors"
+          title="Klik untuk cek/ganti URL API backend">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="backend-status-dot"></span>
+          <span id="backend-status-text">Menghubungkan ke API...</span>
+          <i data-lucide="settings" class="w-3 h-3 text-slate-400 ml-1"></i>
+        </div>
+        <span class="hidden md:inline text-slate-500">|</span>
+        <span class="hidden md:inline text-slate-400">Proyek PAW2: RESTful API & Frontend Client</span>
+      </div>
+
+      <!-- Quick Demo Login Switcher (Sangat memudahkan pengujian & demo dosen) -->
+      <div class="flex items-center gap-1 sm:gap-2 flex-wrap">
+        <span class="text-slate-400 text-[11px] font-medium hidden sm:inline">Akses Cepat Demo:</span>
+        <button type="button" onclick="window.AgroApp.quickLogin('admin')"
+          class="px-2 py-1 rounded bg-purple-950/80 hover:bg-purple-900 border border-purple-700 text-purple-200 text-[11px] font-medium transition-colors">
+          🛡️ Admin
+        </button>
+        <button type="button" onclick="window.AgroApp.quickLogin('penjual')"
+          class="px-2 py-1 rounded bg-blue-950/80 hover:bg-blue-900 border border-blue-700 text-blue-200 text-[11px] font-medium transition-colors">
+          🚜 Penjual
+        </button>
+        <button type="button" onclick="window.AgroApp.quickLogin('pembeli')"
+          class="px-2 py-1 rounded bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700 text-emerald-200 text-[11px] font-medium transition-colors">
+          🌾 Pembeli
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MAIN NAVIGATION HEADER
+       ======================================================== -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80 shadow-sm transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+
+        <!-- Logo & Branding -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="window.AgroApp.navigateTo('catalog')">
+          <div
+            class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-700 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/25">
+            <i data-lucide="sprout" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-heading text-2xl font-bold tracking-tight text-slate-900">Agro<span
+                  class="text-emerald-600">Forge</span></span>
+              <span
+                class="text-[10px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">PRO</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium">Marketplace Agrikultur & Mesin Modern</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+          <button type="button" onclick="window.AgroApp.navigateTo('catalog')" id="nav-btn-catalog"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold text-emerald-700 bg-emerald-50 flex items-center gap-2 transition-all">
+            <i data-lucide="store" class="w-4 h-4"></i>
+            Katalog Produk
+          </button>
+
+          <button type="button" onclick="window.AgroApp.navigateTo('orders')" id="nav-btn-orders"
+            class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition-all">
+            <i data-lucide="package" class="w-4 h-4"></i>
+            Pesanan Saya
+          </button>
+
+          <button type="button" onclick="window.AgroApp.navigateTo('complaints')" id="nav-btn-complaints"
+            class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2 transition-all">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+            Komplain & Bantuan
+          </button>
+
+          <!-- Tab Khusus Admin / Penjual (hanya muncul saat login role admin/penjual) -->
+          <button type="button" onclick="window.AgroApp.navigateTo('admin')" id="nav-btn-admin"
+            class="hidden px-3.5 py-2 rounded-xl text-sm font-semibold text-purple-700 hover:bg-purple-50 items-center gap-2 border border-purple-200 transition-all">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span id="nav-admin-text">Dashboard Admin</span>
+          </button>
+        </nav>
+
+        <!-- Right Side: Cart Button & Auth Area -->
+        <div class="flex items-center gap-3">
+
+          <!-- Tombol Keranjang Belanja -->
+          <button type="button" onclick="window.AgroApp.toggleCartDrawer(true)"
+            class="relative p-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-600 transition-all shadow-sm">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <span id="cart-counter-badge"
+              class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-emerald-600 text-white rounded-full text-[11px] font-bold flex items-center justify-center shadow-md">0</span>
+          </button>
+
+          <!-- Auth Area: Guest Buttons vs User Profile Dropdown -->
+          <div id="auth-guest-controls" class="flex items-center gap-2">
+            <button type="button" onclick="window.AgroApp.openAuthModal('login')"
+              class="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-emerald-600 transition-colors">
+              Masuk
+            </button>
+            <button type="button" onclick="window.AgroApp.openAuthModal('register')"
+              class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm shadow-emerald-600/30 transition-all">
+              Daftar
+            </button>
+          </div>
+
+          <!-- Logged In User Pill -->
+          <div id="auth-user-controls" class="hidden items-center gap-2">
+            <div class="relative">
+              <button type="button" id="user-menu-button" onclick="window.AgroApp.toggleUserDropdown()"
+                class="flex items-center gap-2.5 pl-3 pr-2 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all shadow-sm">
+                <div
+                  class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs"
+                  id="user-avatar-initials">
+                  U
+                </div>
+                <div class="text-left hidden lg:block">
+                  <div class="text-xs font-bold text-slate-800 leading-tight" id="user-profile-name">User</div>
+                  <div class="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider"
+                    id="user-profile-role">Pembeli</div>
+                </div>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+              </button>
+
+              <!-- Dropdown Menu -->
+              <div id="user-dropdown-menu"
+                class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-slate-100 shadow-xl py-2 z-50 animate-fade-in">
+                <div class="px-4 py-2 border-b border-slate-100">
+                  <p class="text-xs text-slate-400">Login sebagai</p>
+                  <p class="text-sm font-bold text-slate-800 truncate" id="dropdown-user-email">user@email.com</p>
+                  <span
+                    class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700"
+                    id="dropdown-user-farm">Farm Name</span>
+                </div>
+
+                <a href="#orders"
+                  onclick="window.AgroApp.navigateTo('orders'); window.AgroApp.toggleUserDropdown(false); return false;"
+                  class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+                  <i data-lucide="package" class="w-4 h-4 text-slate-400"></i>
+                  Riwayat Pesanan
+                </a>
+
+                <a href="#admin" id="dropdown-admin-link"
+                  onclick="window.AgroApp.navigateTo('admin'); window.AgroApp.toggleUserDropdown(false); return false;"
+                  class="hidden items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-purple-700 hover:bg-purple-50 transition-colors">
+                  <i data-lucide="layout-dashboard" class="w-4 h-4 text-purple-500"></i>
+                  Dashboard Pengelola
+                </a>
+
+                <div class="border-t border-slate-100 my-1"></div>
+
+                <button type="button" onclick="window.AgroApp.handleLogout()"
+                  class="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors text-left">
+                  <i data-lucide="log-out" class="w-4 h-4 text-red-500"></i>
+                  Keluar (Logout)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Menu Button -->
+          <button type="button" onclick="window.AgroApp.toggleMobileMenu()"
+            class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav-menu" class="hidden md:hidden py-4 border-t border-slate-200 animate-fade-in">
+        <div class="flex flex-col gap-2">
+          <button type="button" onclick="window.AgroApp.navigateTo('catalog'); window.AgroApp.toggleMobileMenu(false);"
+            class="text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-2">
+            <i data-lucide="store" class="w-4 h-4"></i> Katalog Produk
+          </button>
+          <button type="button" onclick="window.AgroApp.navigateTo('orders'); window.AgroApp.toggleMobileMenu(false);"
+            class="text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-2">
+            <i data-lucide="package" class="w-4 h-4"></i> Pesanan Saya
+          </button>
+          <button type="button"
+            onclick="window.AgroApp.navigateTo('complaints'); window.AgroApp.toggleMobileMenu(false);"
+            class="text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-2">
+            <i data-lucide="help-circle" class="w-4 h-4"></i> Komplain & Bantuan
+          </button>
+          <button type="button" onclick="window.AgroApp.navigateTo('admin'); window.AgroApp.toggleMobileMenu(false);"
+            id="mobile-nav-admin"
+            class="hidden text-left px-3 py-2 rounded-lg text-sm font-semibold text-purple-700 hover:bg-purple-50 items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> <span id="mobile-nav-admin-text">Dashboard Admin</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================
+       MAIN APP CONTAINER (VIEWS)
+       ======================================================== -->
+  <main class="flex-grow">
+
+    <!-- --------------------------------------------------------
+         VIEW 1: KATALOG PRODUK (STOREFRONT)
+         -------------------------------------------------------- -->
+    <section id="view-catalog" class="view-panel">
+
+      <!-- Hero Banner Modern -->
+      <div
+        class="relative bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white overflow-hidden py-14 px-4 sm:px-6 lg:px-8 border-b border-emerald-900/40">
+        <!-- Background Pattern Decor -->
+        <div
+          class="absolute inset-0 opacity-10 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:16px_16px]">
+        </div>
+        <div class="max-w-7xl mx-auto relative z-10">
+          <div class="max-w-3xl">
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold mb-4">
+              <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+              Distributor Resmi Mesin & Teknologi Pertanian Presisi
+            </div>
+            <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-4">
+              Modernisasi Lahan & Usaha Tani Bersama <span
+                class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">AgroForge</span>
+            </h1>
+            <p class="text-slate-300 text-base sm:text-lg mb-8 leading-relaxed">
+              Jelajahi traktor bertenaga, sistem pemanen presisi tinggi, dan instalasi irigasi pintar dengan spesifikasi
+              industri, garansi resmi pabrik, serta dukungan teknisi berpengalaman.
+            </p>
+
+            <!-- Search Quick Bar di Hero -->
+            <div
+              class="bg-white/10 backdrop-blur-md p-2 rounded-2xl border border-white/20 shadow-2xl flex flex-col sm:flex-row gap-2 max-w-2xl">
+              <div class="relative flex-grow">
+                <i data-lucide="search" class="w-5 h-5 text-slate-300 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="catalog-hero-search-input"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();window.AgroApp.handleHeroSearch();}"
+                  placeholder="Cari traktor, pemanen, pompa irigasi, atau brand..."
+                  class="w-full pl-11 pr-4 py-3 bg-transparent text-white placeholder-slate-400 text-sm focus:outline-none">
+              </div>
+              <button type="button" onclick="window.AgroApp.handleHeroSearch()"
+                class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm transition-all shadow-md flex items-center justify-center gap-2">
+                <span>Temukan Produk</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Fitur Unggulan Singkat -->
+            <div
+              class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-8 border-t border-white/10 text-xs text-slate-300">
+              <div class="flex items-center gap-2">
+                <i data-lucide="truck" class="w-4 h-4 text-emerald-400"></i>
+                <span>Pengiriman Kargo Aman</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-400"></i>
+                <span>Garansi Unit Resmi</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="wrench" class="w-4 h-4 text-emerald-400"></i>
+                <span>Ketersediaan Suku Cadang</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="credit-card" class="w-4 h-4 text-emerald-400"></i>
+                <span>Cicilan & Transaksi Mudah</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Katalog Toolbar & Filter -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Kategori Pills Horizontal Bar -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-4 scrollbar-none mb-6" id="category-pills-container">
+          <button type="button" onclick="window.AgroApp.filterByCategory('Semua Kategori')"
+            class="category-pill active whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow-sm transition-all">
+            Semua Kategori
+          </button>
+          <button type="button" onclick="window.AgroApp.filterByCategory('Traktor & Mesin')"
+            class="category-pill whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-500 hover:text-emerald-600 transition-all">
+            Traktor & Mesin
+          </button>
+          <button type="button" onclick="window.AgroApp.filterByCategory('Peralatan Panen')"
+            class="category-pill whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-500 hover:text-emerald-600 transition-all">
+            Peralatan Panen
+          </button>
+          <button type="button" onclick="window.AgroApp.filterByCategory('Sistem Irigasi')"
+            class="category-pill whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-500 hover:text-emerald-600 transition-all">
+            Sistem Irigasi
+          </button>
+          <button type="button" onclick="window.AgroApp.filterByCategory('Benih & Penanaman')"
+            class="category-pill whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-500 hover:text-emerald-600 transition-all">
+            Benih & Penanaman
+          </button>
+          <button type="button" onclick="window.AgroApp.filterByCategory('Perkakas Tangan')"
+            class="category-pill whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-500 hover:text-emerald-600 transition-all">
+            Perkakas Tangan
+          </button>
+          <button type="button" onclick="window.AgroApp.filterByCategory('Pengolahan Tanah')"
+            class="category-pill whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-500 hover:text-emerald-600 transition-all">
+            Pengolahan Tanah
+          </button>
+          <button type="button" onclick="window.AgroApp.filterByCategory('Penyemprot & Perlindungan')"
+            class="category-pill whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-500 hover:text-emerald-600 transition-all">
+            Penyemprot & Perlindungan
+          </button>
+        </div>
+
+        <!-- Filter Sub-bar: Search, Sorting, Filter Drawer Toggle -->
+        <div
+          class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
+
+          <!-- Live Search Bar -->
+          <div class="relative w-full md:w-80">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="catalog-search-input" oninput="window.AgroApp.debounceSearch()"
+              placeholder="Cari nama, SKU, atau merk..."
+              class="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-emerald-500 transition-all">
+            <button type="button" id="catalog-search-clear" onclick="window.AgroApp.clearSearch()"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Controls: Status Filter, Sorting & Filter Advanced -->
+          <div class="flex items-center gap-3 w-full md:w-auto justify-end flex-wrap">
+
+            <!-- Filter Ketersediaan Stok -->
+            <select id="catalog-stock-filter" onchange="window.AgroApp.applyFilters()"
+              class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500">
+              <option value="">Semua Stok</option>
+              <option value="in_stock">Tersedia (In Stock)</option>
+              <option value="low_stock">Stok Menipis (Low Stock)</option>
+              <option value="out_of_stock">Habis (Out of Stock)</option>
+            </select>
+
+            <!-- Sorting Dropdown -->
+            <select id="catalog-sort-select" onchange="window.AgroApp.applyFilters()"
+              class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500">
+              <option value="">Urutan: Unggulan & Terbaru</option>
+              <option value="price-asc">Harga: Terendah ke Tertinggi</option>
+              <option value="price-desc">Harga: Tertinggi ke Terendah</option>
+              <option value="rating">Rating Tertinggi</option>
+              <option value="name">Nama Produk (A - Z)</option>
+            </select>
+
+            <!-- Reset Filter Button -->
+            <button type="button" onclick="window.AgroApp.resetAllFilters()" title="Reset semua filter"
+              class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-xl border border-slate-200 transition-colors">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Product Grid Container -->
+        <div>
+          <!-- Info Jumlah Hasil -->
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+              <span>Daftar Produk Agrikultur</span>
+              <span id="catalog-count-badge"
+                class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-semibold">Memuat...</span>
+            </h2>
+            <div id="catalog-active-filter-tags" class="flex items-center gap-2 flex-wrap"></div>
+          </div>
+
+          <!-- Loading Skeleton -->
+          <div id="catalog-loading-state" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 animate-pulse space-y-3">
+              <div class="h-44 bg-slate-200 rounded-xl"></div>
+              <div class="h-4 bg-slate-200 rounded w-1/3"></div>
+              <div class="h-5 bg-slate-200 rounded w-4/5"></div>
+              <div class="h-6 bg-slate-200 rounded w-1/2"></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 animate-pulse space-y-3">
+              <div class="h-44 bg-slate-200 rounded-xl"></div>
+              <div class="h-4 bg-slate-200 rounded w-1/3"></div>
+              <div class="h-5 bg-slate-200 rounded w-4/5"></div>
+              <div class="h-6 bg-slate-200 rounded w-1/2"></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 animate-pulse space-y-3">
+              <div class="h-44 bg-slate-200 rounded-xl"></div>
+              <div class="h-4 bg-slate-200 rounded w-1/3"></div>
+              <div class="h-5 bg-slate-200 rounded w-4/5"></div>
+              <div class="h-6 bg-slate-200 rounded w-1/2"></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 animate-pulse space-y-3">
+              <div class="h-44 bg-slate-200 rounded-xl"></div>
+              <div class="h-4 bg-slate-200 rounded w-1/3"></div>
+              <div class="h-5 bg-slate-200 rounded w-4/5"></div>
+              <div class="h-6 bg-slate-200 rounded w-1/2"></div>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="catalog-empty-state"
+            class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-slate-200">
+            <div
+              class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="package-search" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 mb-1">Tidak ada produk ditemukan</h3>
+            <p class="text-xs text-slate-500 max-w-sm mx-auto mb-6">Coba sesuaikan kata kunci pencarian atau bersihkan
+              filter yang sedang aktif.</p>
+            <button type="button" onclick="window.AgroApp.resetAllFilters()"
+              class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700 transition-colors">
+              Reset Semua Filter
+            </button>
+          </div>
+
+          <!-- Products Grid Elements -->
+          <div id="catalog-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------
+         VIEW 2: PESANAN SAYA & RIWAYAT (ORDERS)
+         -------------------------------------------------------- -->
+    <section id="view-orders" class="view-panel hidden py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <div
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold mb-2">
+            <i data-lucide="package" class="w-3.5 h-3.5"></i> Riwayat & Status Pemesanan
+          </div>
+          <h1 class="font-heading text-2xl sm:text-3xl font-bold text-slate-900">Daftar Transaksi Pesanan</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Pantau proses perakitan, persiapan kargo, dan nomor resi
+            pengiriman unit mesin pertanian Anda.</p>
+        </div>
+
+        <button type="button" onclick="window.AgroApp.loadOrders()"
+          class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-semibold shadow-sm transition-all">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          Segarkan Data
+        </button>
+      </div>
+
+      <!-- Protected Alert jika belum login -->
+      <div id="orders-auth-warning"
+        class="hidden p-6 rounded-3xl bg-amber-50 border border-amber-200 text-amber-900 mb-8">
+        <div class="flex items-start gap-4">
+          <div class="p-2 rounded-xl bg-amber-200 text-amber-800">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm">Masuk untuk melihat pesanan Anda</h3>
+            <p class="text-xs text-amber-700 mt-1">Endpoint pesanan (<code
+                class="bg-amber-100 px-1 py-0.5 rounded">GET /orders</code>) memerlukan header autentikasi JWT.</p>
+            <div class="mt-4 flex items-center gap-3">
+              <button type="button" onclick="window.AgroApp.openAuthModal('login')"
+                class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shadow-sm">
+                Masuk Sekarang
+              </button>
+              <button type="button" onclick="window.AgroApp.quickLogin('pembeli')"
+                class="px-4 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-900 text-xs font-semibold">
+                Login Cepat Akun Demo Pembeli
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orders List Container -->
+      <div id="orders-list-container" class="space-y-4">
+        <!-- Will be populated dynamically via JavaScript -->
+      </div>
+
+      <!-- Empty State Orders -->
+      <div id="orders-empty-state" class="hidden text-center py-20 bg-white rounded-3xl border border-slate-200 p-6">
+        <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="shopping-cart" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-800 mb-1">Belum Ada Transaksi Pesanan</h3>
+        <p class="text-xs text-slate-500 max-w-sm mx-auto mb-6">Anda belum memiliki riwayat pembelian unit mesin
+          pertanian. Jelajahi katalog dan lakukan pemesanan perdana.</p>
+        <button type="button" onclick="window.AgroApp.navigateTo('catalog')"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-all">
+          Belanja Sekarang di Katalog
+        </button>
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------
+         VIEW 3: PUSAT BANTUAN & KOMPLAIN (COMPLAINTS)
+         -------------------------------------------------------- -->
+    <section id="view-complaints" class="view-panel hidden py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+
+      <div class="mb-8">
+        <div
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-semibold mb-2">
+          <i data-lucide="headphones" class="w-3.5 h-3.5"></i> Layanan Purna Jual & Kendala Unit
+        </div>
+        <h1 class="font-heading text-2xl sm:text-3xl font-bold text-slate-900">Pusat Layanan Komplain & Tiket Bantuan
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Sampaikan keluhan operasional mesin, garansi alat,
+          keterlambatan pengiriman, atau kendala faktur.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- Formulir Pengiriman Komplain (POST /admin/complaints) -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <h2 class="text-base font-bold text-slate-800 mb-2 flex items-center gap-2">
+            <i data-lucide="message-square-plus" class="w-5 h-5 text-emerald-600"></i>
+            Kirimkan Formulir Komplain Pelanggan
+          </h2>
+          <p class="text-xs text-slate-500 mb-6">Formulir ini terintegrasi langsung dengan endpoint <code
+              class="bg-slate-100 px-1 py-0.5 rounded text-emerald-700 font-mono">POST /admin/complaints</code> backend
+            AgroForge.</p>
+
+          <form id="complaint-submission-form" onsubmit="window.AgroApp.handleComplaintSubmit(event)" class="space-y-4">
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap / Kontak Pelapor <span
+                  class="text-red-500">*</span></label>
+              <div class="relative">
+                <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="complaint-input-user" required
+                  placeholder="Contoh: Marcus Tillman / PT Agro Makmur"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-emerald-500 transition-all">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori / Topik Kendala</label>
+              <select id="complaint-input-category"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-emerald-500 transition-all">
+                <option value="Kerusakan Unit & Garansi Mesin">Kerusakan Unit & Garansi Mesin</option>
+                <option value="Keterlambatan Kargo Ekspedisi">Keterlambatan Kargo Ekspedisi</option>
+                <option value="Kelengkapan Aksesori & Suku Cadang">Kelengkapan Aksesori & Suku Cadang</option>
+                <option value="Faktur Pembayaran & Tagihan">Faktur Pembayaran & Tagihan</option>
+                <option value="Lainnya">Pertanyaan Umum Lainnya</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Rincian Masalah / Deskripsi Komplain <span
+                  class="text-red-500">*</span></label>
+              <textarea id="complaint-input-issue" required rows="5"
+                placeholder="Jelaskan kendala secara mendetail, cantumkan nomor pesanan atau nomor seri mesin jika ada..."
+                class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-emerald-500 transition-all"></textarea>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" id="complaint-submit-btn"
+                class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-600/25 transition-all flex items-center justify-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Kirimkan Tiket Komplain</span>
+              </button>
+            </div>
+
+          </form>
+
+          <!-- Riwayat Komplain Yang Baru Diajukan Pelanggan -->
+          <div class="mt-10 pt-8 border-t border-slate-100">
+            <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-slate-400"></i>
+              Status Tiket Komplain Terakhir Anda
+            </h3>
+            <div id="recent-user-complaints" class="space-y-3">
+              <p class="text-xs text-slate-400 italic">Belum ada komplain yang dikirimkan pada sesi peramban ini.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Kolom Info Kontak & FAQ Cepat -->
+        <div class="space-y-6">
+          <div class="bg-gradient-to-br from-slate-900 to-emerald-950 text-white rounded-3xl p-6 shadow-sm">
+            <h3 class="font-bold text-sm mb-3 flex items-center gap-2">
+              <i data-lucide="phone-call" class="w-4 h-4 text-emerald-400"></i>
+              Bantuan Cepat Darurat
+            </h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+              Untuk kendala darurat mesin panen di musim tanam raya, hubungi Hotline Mekanik Respons Cepat kami 24/7.
+            </p>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center gap-2 text-emerald-300">
+                <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                <span>(021) 8899-AGRO (2476)</span>
+              </div>
+              <div class="flex items-center gap-2 text-emerald-300">
+                <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                <span>support@agroforge.com</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-800 mb-4 flex items-center gap-2">
+              <i data-lucide="help-circle" class="w-4 h-4 text-emerald-600"></i>
+              Panduan Garansi & Klaim
+            </h3>
+            <ul class="text-xs text-slate-600 space-y-3">
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                <span>Garansi unit mesin utama berlaku 12 bulan sejak tanggal penerimaan.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                <span>Wajib menyertakan video unboxing dan nomor seri mesin untuk klaim kerusakan bodi awal.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                <span>Tim admin kami menindaklanjuti tiket komplain dalam waktu maksimal 1x24 jam kerja.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------
+         VIEW 4: DASHBOARD ADMIN & PENJUAL (ADMIN HUB)
+         -------------------------------------------------------- -->
+    <section id="view-admin" class="view-panel hidden py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+
+      <!-- Peringatan Pembatasan Hak Akses (RBAC) -->
+      <div id="admin-unauthorized-banner"
+        class="hidden p-8 rounded-3xl bg-red-50 border border-red-200 text-red-900 mb-8">
+        <div class="flex items-start gap-4">
+          <div class="p-3 rounded-2xl bg-red-200 text-red-800">
+            <i data-lucide="shield-alert" class="w-8 h-8"></i>
+          </div>
+          <div>
+            <h2 class="font-heading text-lg font-bold">Akses Dibatasi - Khusus Role Admin / Penjual</h2>
+            <p class="text-xs sm:text-sm text-red-700 mt-1">
+              Rute dashboard admin (<code class="bg-red-100 px-1 py-0.5 rounded font-mono">/admin/*</code>) diproteksi
+              menggunakan middleware <code class="bg-red-100 px-1 py-0.5 rounded font-mono">verifyToken</code> & <code
+                class="bg-red-100 px-1 py-0.5 rounded font-mono">hanyaRole('admin')</code>.
+            </p>
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+              <button type="button" onclick="window.AgroApp.quickLogin('admin')"
+                class="px-4 py-2 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-semibold shadow-sm transition-all">
+                Login Cepat Sebagai Admin (Sarah Chen)
+              </button>
+              <button type="button" onclick="window.AgroApp.quickLogin('penjual')"
+                class="px-4 py-2 rounded-xl bg-red-200 hover:bg-red-300 text-red-900 text-xs font-semibold transition-all">
+                Login Cepat Sebagai Penjual
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Hub Content (Hanya dirender jika role sesuai) -->
+      <div id="admin-authorized-content">
+
+        <!-- Header Dashboard -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <div
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-semibold mb-2">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> AgroForge Management Console
+            </div>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold text-slate-900">Dashboard Kontrol & Monitoring</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Kelola katalog produk, pantau status pesanan masuk,
+              selesaikan tiket komplain, dan pantau metrik server.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window.AgroApp.openProductFormModal('create')"
+              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md shadow-emerald-600/25 transition-all flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Tambah Produk Baru</span>
+            </button>
+            <button type="button" onclick="window.AgroApp.loadAdminData()"
+              class="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-600 transition-all shadow-sm"
+              title="Segarkan Data Admin">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Metrics Card (GET /admin/stats) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="box" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Produk</p>
+              <h3 class="text-2xl font-bold text-slate-800 font-heading" id="stat-total-products">-</h3>
+              <p class="text-[10px] text-emerald-600 font-medium">Katalog Aktif</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+              <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Pesanan</p>
+              <h3 class="text-2xl font-bold text-slate-800 font-heading" id="stat-total-orders">-</h3>
+              <p class="text-[10px] text-blue-600 font-medium">Transaksi Masuk</p>
+            </div>
+          </div>
+
+          <div id="admin-kpi-complaints-card" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="alert-circle" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Komplain Pending</p>
+              <h3 class="text-2xl font-bold text-amber-700 font-heading" id="stat-pending-complaints">-</h3>
+              <p class="text-[10px] text-amber-600 font-medium">Perlu Penanganan</p>
+            </div>
+          </div>
+
+          <div id="admin-kpi-users-card" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Pengguna Aktif</p>
+              <h3 class="text-2xl font-bold text-slate-800 font-heading" id="stat-active-users">-</h3>
+              <p class="text-[10px] text-purple-600 font-medium">User Terdaftar</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Server Telemetry Strip -->
+        <div id="admin-server-telemetry"
+          class="bg-slate-900 text-white rounded-2xl p-4 mb-8 flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div class="flex items-center gap-3">
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
+            <span class="font-mono text-slate-300">Server Health: OK</span>
+          </div>
+          <div class="flex items-center gap-6 font-mono text-slate-300">
+            <div>CPU: <span id="stat-server-cpu" class="text-emerald-400 font-bold">-</span></div>
+            <div>RAM: <span id="stat-server-mem" class="text-blue-400 font-bold">-</span></div>
+            <div>Uptime: <span id="stat-server-uptime" class="text-purple-400 font-bold">-</span></div>
+          </div>
+        </div>
+
+        <!-- Admin Tab Navigation -->
+        <div class="border-b border-slate-200 mb-6">
+          <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+
+            <button type="button" onclick="window.AgroApp.switchAdminTab('products')" id="admin-tab-btn-products"
+              class="admin-tab-btn px-4 py-2.5 border-b-2 border-emerald-600 font-bold text-xs sm:text-sm text-emerald-700 flex items-center gap-2 transition-all">
+              <i data-lucide="boxes" class="w-4 h-4"></i>
+              Manajemen Produk (<span id="admin-tab-products-count">0</span>)
+            </button>
+
+            <button type="button" onclick="window.AgroApp.switchAdminTab('orders')" id="admin-tab-btn-orders"
+              class="admin-tab-btn px-4 py-2.5 border-b-2 border-transparent font-medium text-xs sm:text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2 transition-all">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+              Pesanan Masuk (<span id="admin-tab-orders-count">0</span>)
+            </button>
+
+            <button type="button" onclick="window.AgroApp.switchAdminTab('complaints')" id="admin-tab-btn-complaints"
+              class="admin-tab-btn px-4 py-2.5 border-b-2 border-transparent font-medium text-xs sm:text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2 transition-all">
+              <i data-lucide="message-square" class="w-4 h-4"></i>
+              Daftar Komplain (<span id="admin-tab-complaints-count">0</span>)
+            </button>
+
+            <button type="button" onclick="window.AgroApp.switchAdminTab('sellers')" id="admin-tab-btn-sellers"
+              class="admin-tab-btn px-4 py-2.5 border-b-2 border-transparent font-medium text-xs sm:text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2 transition-all">
+              <i data-lucide="store" class="w-4 h-4"></i>
+              Mitra Penjual (<span id="admin-tab-sellers-count">0</span>)
+            </button>
+
+          </div>
+        </div>
+
+        <!-- ----------------------------------------------------
+             SUB-TAB 1: MANAJEMEN PRODUK (CRUD)
+             ---------------------------------------------------- -->
+        <div id="admin-panel-products" class="admin-subpanel">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+
+            <div
+              class="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <h2 class="text-sm font-bold text-slate-800">Tabel Inventaris & Katalog Produk</h2>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="admin-product-search" oninput="window.AgroApp.filterAdminProductsTable()"
+                  placeholder="Cari nama / SKU..."
+                  class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+              </div>
+            </div>
+
+            <!-- Tabel Produk Responsif -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-600">
+                <thead
+                  class="bg-slate-50 text-slate-500 uppercase font-semibold text-[10px] tracking-wider border-b border-slate-100">
+                  <tr>
+                    <th class="py-3.5 px-4">Produk</th>
+                    <th class="py-3.5 px-4">SKU / ID</th>
+                    <th class="py-3.5 px-4">Kategori</th>
+                    <th class="py-3.5 px-4">Harga Satuan</th>
+                    <th class="py-3.5 px-4">Stok</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-products-table-body" class="divide-y divide-slate-100">
+                  <!-- Baris diisi oleh JS -->
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ----------------------------------------------------
+             SUB-TAB 2: PESANAN MASUK (UPDATE STATUS)
+             ---------------------------------------------------- -->
+        <div id="admin-panel-orders" class="admin-subpanel hidden">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+
+            <div class="p-4 sm:p-6 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-slate-800">Manajemen Pesanan Masuk & Tahapan Logistik</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Ubah status pesanan ke <code
+                  class="text-emerald-700 bg-emerald-50 px-1 py-0.5 rounded">confirmed, shipped, out_for_delivery, delivered</code>
+                via <code class="font-mono">PUT /orders/:id/status</code>.</p>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-600">
+                <thead
+                  class="bg-slate-50 text-slate-500 uppercase font-semibold text-[10px] tracking-wider border-b border-slate-100">
+                  <tr>
+                    <th class="py-3.5 px-4">Order ID & Tanggal</th>
+                    <th class="py-3.5 px-4">Penerima & Alamat</th>
+                    <th class="py-3.5 px-4">Item & Unit</th>
+                    <th class="py-3.5 px-4">Total Nilai</th>
+                    <th class="py-3.5 px-4">Resi & Estimasi</th>
+                    <th class="py-3.5 px-4">Status & Ubah Tahapan</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-orders-table-body" class="divide-y divide-slate-100">
+                  <!-- Baris diisi oleh JS -->
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ----------------------------------------------------
+             SUB-TAB 3: DAFTAR KOMPLAIN (RESOLVE)
+             ---------------------------------------------------- -->
+        <div id="admin-panel-complaints" class="admin-subpanel hidden">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+
+            <div class="p-4 sm:p-6 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-slate-800">Daftar Tiket Komplain Pelanggan</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Selesaikan komplain via endpoint <code
+                  class="font-mono text-purple-700 bg-purple-50 px-1 py-0.5 rounded">PUT /admin/complaints/:id/resolve</code>.
+              </p>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-600">
+                <thead
+                  class="bg-slate-50 text-slate-500 uppercase font-semibold text-[10px] tracking-wider border-b border-slate-100">
+                  <tr>
+                    <th class="py-3.5 px-4">ID Tiket</th>
+                    <th class="py-3.5 px-4">Pelapor</th>
+                    <th class="py-3.5 px-4">Rincian Masalah</th>
+                    <th class="py-3.5 px-4">Tanggal Masuk</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4 text-right">Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-complaints-table-body" class="divide-y divide-slate-100">
+                  <!-- Baris diisi oleh JS -->
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ----------------------------------------------------
+             SUB-TAB 4: DAFTAR MITRA PENJUAL
+             ---------------------------------------------------- -->
+        <div id="admin-panel-sellers" class="admin-subpanel hidden">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+
+            <div class="p-4 sm:p-6 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-slate-800">Daftar Mitra Penjual & Toko Tani Terverifikasi</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Data mitra diambil dari endpoint <code
+                  class="font-mono text-blue-700 bg-blue-50 px-1 py-0.5 rounded">GET /admin/sellers</code>.</p>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-600">
+                <thead
+                  class="bg-slate-50 text-slate-500 uppercase font-semibold text-[10px] tracking-wider border-b border-slate-100">
+                  <tr>
+                    <th class="py-3.5 px-4">ID Mitra</th>
+                    <th class="py-3.5 px-4">Nama Toko / Peternakan</th>
+                    <th class="py-3.5 px-4">Email Terdaftar</th>
+                    <th class="py-3.5 px-4">Rating Performa</th>
+                    <th class="py-3.5 px-4">Status Akun</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-sellers-table-body" class="divide-y divide-slate-100">
+                  <!-- Baris diisi oleh JS -->
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================
+       FOOTER
+       ======================================================== -->
+  <footer class="bg-slate-900 text-slate-400 text-xs border-t border-slate-800 pt-12 pb-8 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 pb-8 border-b border-slate-800">
+
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold">
+              <i data-lucide="sprout" class="w-4 h-4"></i>
+            </div>
+            <span class="font-heading text-lg font-bold text-white">Agro<span
+                class="text-emerald-500">Forge</span></span>
+          </div>
+          <p class="text-slate-400 text-xs leading-relaxed">
+            Platform e-commerce & rantai pasok mesin pertanian modern terintegrasi backend RESTful API Node.js/Express &
+            MongoDB.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-white mb-3 text-xs uppercase tracking-wider">Modul Backend RESTful API</h4>
+          <ul class="space-y-2">
+            <li><span class="text-emerald-400 font-mono">POST</span> /auth/register & /login</li>
+            <li><span class="text-emerald-400 font-mono">GET</span> /products & CRUD</li>
+            <li><span class="text-emerald-400 font-mono">POST</span> /orders & Status Logistik</li>
+            <li><span class="text-emerald-400 font-mono">GET</span> /admin/stats & Complaints</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-white mb-3 text-xs uppercase tracking-wider">Peran Pengguna (RBAC)</h4>
+          <ul class="space-y-2">
+            <li><span class="text-slate-300 font-semibold">1. Pembeli</span> - Beli unit, lacak transaksi</li>
+            <li><span class="text-slate-300 font-semibold">2. Penjual</span> - Kelola stok unit & resi</li>
+            <li><span class="text-slate-300 font-semibold">3. Admin</span> - Kontrol penuh & komplain</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-white mb-3 text-xs uppercase tracking-wider">Pengembang</h4>
+          <p class="text-slate-300 font-semibold">Darma Lopi</p>
+          <p class="text-slate-500 mt-1">Tugas Besar Pemrograman Aplikasi Web II (PAW2)</p>
+          <div class="mt-3">
+            <button type="button" onclick="window.AgroApp.openBackendConfigModal()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition-colors">
+              <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+              Konfigurasi API Host
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
+        <p>&copy; 2026 AgroForge Platform. All rights reserved.</p>
+        <p>Built with Tailwind CSS, Lucide Icons, and Vanilla ES6+ Modular JavaScript.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================
+       MODAL: KERANJANG BELANJA (DRAWER SLIDE-OVER)
+       ======================================================== -->
+  <div id="cart-drawer-backdrop" class="fixed inset-0 modal-backdrop z-50 hidden transition-opacity"
+    onclick="window.AgroApp.toggleCartDrawer(false)">
+    <div class="absolute inset-y-0 right-0 max-w-full flex pl-10" onclick="event.stopPropagation()">
+      <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col animate-slide-in-right">
+
+        <!-- Header Keranjang -->
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-600"></i>
+            <h3 class="font-heading text-lg font-bold text-slate-900">Keranjang Pesanan</h3>
+            <span id="cart-drawer-count"
+              class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">0 Item</span>
+          </div>
+          <button type="button" onclick="window.AgroApp.toggleCartDrawer(false)"
+            class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Daftar Item Keranjang -->
+        <div id="cart-drawer-items" class="flex-grow overflow-y-auto p-6 space-y-4">
+          <!-- Item diisi oleh JS -->
+        </div>
+
+        <!-- Footer & Tombol Checkout -->
+        <div class="p-6 border-t border-slate-100 bg-slate-50 space-y-4">
+          <div class="space-y-1.5 text-xs text-slate-600">
+            <div class="flex justify-between">
+              <span>Subtotal Unit Mesin</span>
+              <span id="cart-subtotal-price" class="font-bold text-slate-800">Rp 0</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Biaya Pengiriman & Asuransi</span>
+              <span class="text-emerald-600 font-bold">Gratis Kargo Promo</span>
+            </div>
+            <div class="border-t border-slate-200 pt-2 flex justify-between text-sm font-extrabold text-slate-900">
+              <span>Total Tagihan</span>
+              <span id="cart-total-price" class="text-emerald-700">Rp 0</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="window.AgroApp.openCheckoutModal()" id="cart-checkout-btn"
+            class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/30 transition-all flex items-center justify-center gap-2">
+            <span>Lanjut ke Formulir Checkout</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: FORMULIR CHECKOUT & PEMBUATAN PESANAN (POST /orders)
+       ======================================================== -->
+  <div id="checkout-modal" class="fixed inset-0 modal-backdrop z-50 hidden items-center justify-center p-4"
+    onclick="window.AgroApp.closeCheckoutModal()">
+    <div
+      class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in"
+      onclick="event.stopPropagation()">
+
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="font-heading text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-600"></i>
+            Konfirmasi Pesanan & Alamat Pengiriman
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Permintaan akan diproses via endpoint <code
+              class="font-mono text-emerald-700 font-bold">POST /orders</code></p>
+        </div>
+        <button type="button" onclick="window.AgroApp.closeCheckoutModal()"
+          class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-grow space-y-6">
+
+        <!-- Peringatan jika belum login -->
+        <div id="checkout-auth-reminder"
+          class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+          <p class="font-bold">⚠️ Anda belum login!</p>
+          <p class="mt-1">Pemesanan membutuhkan token JWT. Silakan masuk terlebih dahulu atau gunakan Akun Demo Pembeli.
+          </p>
+          <button type="button" onclick="window.AgroApp.quickLogin('pembeli')"
+            class="mt-2 px-3 py-1 bg-amber-600 text-white font-semibold rounded-lg">Login Cepat Pembeli</button>
+        </div>
+
+        <!-- Ringkasan Item Pesanan -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Item Yang Dipesan:</h4>
+          <div id="checkout-items-summary"
+            class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2 text-xs">
+            <!-- Diisi oleh JS -->
+          </div>
+          <div class="mt-2 text-right text-xs font-bold text-slate-800">
+            Total Pembayaran: <span id="checkout-modal-total" class="text-base text-emerald-700 font-heading">Rp
+              0</span>
+          </div>
+        </div>
+
+        <!-- Form Alamat Pengiriman (shippingAddress) -->
+        <form id="checkout-form" onsubmit="window.AgroApp.handleCheckoutSubmit(event)" class="space-y-4">
+
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Alamat Tujuan Pengiriman Unit:</h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap Penerima <span
+                  class="text-red-500">*</span></label>
+              <input type="text" id="ship-name" required placeholder="Contoh: Marcus Tillman"
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Nomor Telepon / WhatsApp <span
+                  class="text-red-500">*</span></label>
+              <input type="tel" id="ship-phone" required placeholder="Contoh: 081234567890"
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Alamat Lengkap (Jalan, Dusun, RT/RW, Blok
+              Lahan) <span class="text-red-500">*</span></label>
+            <input type="text" id="ship-address" required
+              placeholder="Contoh: Jl. Agrikultur Raya No. 42, Kompleks Tillman Farm"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Kota / Kab. <span
+                  class="text-red-500">*</span></label>
+              <input type="text" id="ship-city" required placeholder="Contoh: Malang"
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Provinsi <span
+                  class="text-red-500">*</span></label>
+              <input type="text" id="ship-state" required placeholder="Contoh: Jawa Timur"
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Kode Pos <span
+                  class="text-red-500">*</span></label>
+              <input type="text" id="ship-zip" required placeholder="65145"
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Metode Pembayaran</label>
+            <select id="ship-payment"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+              <option value="Transfer Bank Virtual Account (BCA / Mandiri / BRI)">Transfer Bank Virtual Account (BCA /
+                Mandiri / BRI)</option>
+              <option value="Kartu Kredit / Debit Bisnis Agrikultur">Kartu Kredit / Debit Bisnis Agrikultur</option>
+              <option value="Kredit Pembiayaan Alat Berat (Leasing)">Kredit Pembiayaan Alat Berat (Leasing)</option>
+              <option value="Bayar di Tempat (COD / Inspeksi Unit di Lahan)">Bayar di Tempat (COD / Inspeksi Unit di
+                Lahan)</option>
+            </select>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            <button type="button" onclick="window.AgroApp.closeCheckoutModal()"
+              class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+              Batal
+            </button>
+            <button type="submit" id="checkout-submit-btn"
+              class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/30 flex items-center gap-2">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>Buat Pesanan Sekarang</span>
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: DETAIL PRODUK LENGKAP & SPESIFIKASI
+       ======================================================== -->
+  <div id="product-detail-modal" class="fixed inset-0 modal-backdrop z-50 hidden items-center justify-center p-4"
+    onclick="window.AgroApp.closeProductDetailModal()">
+    <div
+      class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in"
+      onclick="event.stopPropagation()">
+
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="detail-brand-badge"
+            class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">BRAND</span>
+          <span id="detail-sku-badge" class="font-mono text-xs text-slate-400">SKU</span>
+        </div>
+        <button type="button" onclick="window.AgroApp.closeProductDetailModal()"
+          class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-grow space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+
+          <!-- Image -->
+          <div class="rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+            <img id="detail-image" src="" alt="Produk" class="w-full h-64 object-cover">
+          </div>
+
+          <!-- Info & Actions -->
+          <div class="space-y-4">
+            <h3 id="detail-title" class="font-heading text-xl font-bold text-slate-900 leading-snug">Judul Produk</h3>
+
+            <div class="flex items-center gap-2">
+              <div class="flex items-center text-amber-500 text-xs font-bold">
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400 mr-1"></i>
+                <span id="detail-rating">5.0</span>
+              </div>
+              <span class="text-slate-300">•</span>
+              <span id="detail-review-count" class="text-xs text-slate-500">100 ulasan</span>
+              <span class="text-slate-300">•</span>
+              <span id="detail-stock-badge"
+                class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">In Stock</span>
+            </div>
+
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span id="detail-price" class="text-2xl font-bold font-heading text-emerald-700">Rp 0</span>
+                <span id="detail-original-price" class="text-xs text-slate-400 line-through"></span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Tersedia <span id="detail-stock-qty"
+                  class="font-bold text-slate-700">0</span> unit di gudang distribusi</p>
+            </div>
+
+            <!-- Quantity & Add to Cart -->
+            <div class="pt-4 border-t border-slate-100 flex items-center gap-3">
+              <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+                <button type="button" onclick="window.AgroApp.adjustDetailQty(-1)"
+                  class="px-3 py-2 text-slate-600 hover:bg-slate-200 font-bold">-</button>
+                <input type="number" id="detail-qty-input" value="1" min="1"
+                  class="w-12 text-center text-xs font-bold bg-transparent focus:outline-none">
+                <button type="button" onclick="window.AgroApp.adjustDetailQty(1)"
+                  class="px-3 py-2 text-slate-600 hover:bg-slate-200 font-bold">+</button>
+              </div>
+              <button type="button" onclick="window.AgroApp.addDetailToCart()"
+                class="flex-grow py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/25 transition-all flex items-center justify-center gap-2">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                <span>Tambah ke Keranjang</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Description -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Deskripsi Produk:</h4>
+          <p id="detail-description"
+            class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            Deskripsi lengkap...
+          </p>
+        </div>
+
+        <!-- Specs Table -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Spesifikasi Mesin & Teknis:</h4>
+          <div id="detail-specs-container" class="border border-slate-200 rounded-2xl overflow-hidden text-xs">
+            <!-- Diisi oleh JS -->
+          </div>
+        </div>
+
+        <!-- Tags -->
+        <div id="detail-tags-wrapper">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Label & Tagar:</h4>
+          <div id="detail-tags-container" class="flex items-center gap-2 flex-wrap">
+            <!-- Diisi oleh JS -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: FORM TAMBAH / EDIT PRODUK (ADMIN / PENJUAL)
+       ======================================================== -->
+  <div id="product-form-modal" class="fixed inset-0 modal-backdrop z-50 hidden items-center justify-center p-4"
+    onclick="window.AgroApp.closeProductFormModal()">
+    <div
+      class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in"
+      onclick="event.stopPropagation()">
+
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="product-form-modal-title" class="font-heading text-lg font-bold text-slate-900">Tambah Produk Baru
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Memerlukan token JWT dengan peran <span
+              class="font-semibold text-purple-700">admin</span> atau <span
+              class="font-semibold text-blue-700">penjual</span></p>
+        </div>
+        <button type="button" onclick="window.AgroApp.closeProductFormModal()"
+          class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="product-crud-form" onsubmit="window.AgroApp.handleProductFormSubmit(event)"
+        class="p-6 overflow-y-auto flex-grow space-y-4">
+
+        <input type="hidden" id="prod-form-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">SKU Produk <span
+                class="text-red-500">*</span></label>
+            <input type="text" id="prod-form-sku" required placeholder="Contoh: JD-6120M-2024"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori <span
+                class="text-red-500">*</span></label>
+            <select id="prod-form-category" required
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+              <option value="Traktor & Mesin">Traktor & Mesin</option>
+              <option value="Peralatan Panen">Peralatan Panen</option>
+              <option value="Sistem Irigasi">Sistem Irigasi</option>
+              <option value="Benih & Penanaman">Benih & Penanaman</option>
+              <option value="Perkakas Tangan">Perkakas Tangan</option>
+              <option value="Pengolahan Tanah">Pengolahan Tanah</option>
+              <option value="Penyemprot & Perlindungan">Penyemprot & Perlindungan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama / Judul Produk <span
+                class="text-red-500">*</span></label>
+            <input type="text" id="prod-form-title" required placeholder="Contoh: Traktor Utilitas John Deere 6120M"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Merk / Brand <span
+                class="text-red-500">*</span></label>
+            <input type="text" id="prod-form-brand" required placeholder="Contoh: John Deere / Case IH"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Harga Jual (Rp / $) <span
+                class="text-red-500">*</span></label>
+            <input type="number" id="prod-form-price" required min="0" placeholder="87500"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Harga Asli / Coret</label>
+            <input type="number" id="prod-form-original-price" min="0" placeholder="92000"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Stok <span
+                class="text-red-500">*</span></label>
+            <input type="number" id="prod-form-stock-qty" required min="0" value="5"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status Ketersediaan</label>
+            <select id="prod-form-stock-status"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+              <option value="in_stock">Tersedia (in_stock)</option>
+              <option value="low_stock">Stok Menipis (low_stock)</option>
+              <option value="out_of_stock">Habis (out_of_stock)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">URL Gambar Produk</label>
+            <input type="url" id="prod-form-image" placeholder="https://images.unsplash.com/..."
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Produk <span
+              class="text-red-500">*</span></label>
+          <textarea id="prod-form-description" required rows="3"
+            placeholder="Jelaskan fitur utama, kapasitas, dan rekomendasi penggunaan mesin..."
+            class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tagar / Tags (Pisahkan dengan koma)</label>
+          <input type="text" id="prod-form-tags" placeholder="traktor, utilitas, tugas-berat"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <input type="checkbox" id="prod-form-featured"
+            class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
+          <label for="prod-form-featured" class="text-xs font-bold text-slate-700">Tampilkan Sebagai Produk Pilihan
+            Unggulan (isFeatured)</label>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button type="button" onclick="window.AgroApp.closeProductFormModal()"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+            Batal
+          </button>
+          <button type="submit" id="prod-form-submit-btn"
+            class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/30 flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan Produk</span>
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: AUTHENTICATION (LOGIN & REGISTER TABS)
+       ======================================================== -->
+  <div id="auth-modal" class="fixed inset-0 modal-backdrop z-50 hidden items-center justify-center p-4"
+    onclick="window.AgroApp.closeAuthModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in"
+      onclick="event.stopPropagation()">
+
+      <!-- Modal Header -->
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
+            <i data-lucide="shield" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-heading text-lg font-bold text-slate-900">Autentikasi Pengguna</h3>
+        </div>
+        <button type="button" onclick="window.AgroApp.closeAuthModal()"
+          class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Tab Buttons: Masuk vs Daftar -->
+      <div class="grid grid-cols-2 border-b border-slate-100 text-center font-bold text-xs">
+        <button type="button" id="auth-tab-btn-login" onclick="window.AgroApp.switchAuthTab('login')"
+          class="py-3 border-b-2 border-emerald-600 text-emerald-700 transition-all">
+          Masuk Akun
+        </button>
+        <button type="button" id="auth-tab-btn-register" onclick="window.AgroApp.switchAuthTab('register')"
+          class="py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-600 transition-all">
+          Daftar Akun Baru
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+
+        <!-- Quick Demo Fill Helpers -->
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-2xl">
+          <p class="text-[11px] font-bold text-slate-600 mb-1.5 flex items-center gap-1.5">
+            <i data-lucide="key" class="w-3.5 h-3.5 text-emerald-600"></i>
+            Isi Otomatis Kredensial Demo:
+          </p>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" onclick="window.AgroApp.fillAuthInputs('admin')"
+              class="px-2 py-1 bg-purple-100 hover:bg-purple-200 text-purple-800 text-[10px] font-semibold rounded-lg transition-colors">
+              Admin (Sarah)
+            </button>
+            <button type="button" onclick="window.AgroApp.fillAuthInputs('penjual')"
+              class="px-2 py-1 bg-blue-100 hover:bg-blue-200 text-blue-800 text-[10px] font-semibold rounded-lg transition-colors">
+              Penjual (Store)
+            </button>
+            <button type="button" onclick="window.AgroApp.fillAuthInputs('pembeli')"
+              class="px-2 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-semibold rounded-lg transition-colors">
+              Pembeli (Marcus)
+            </button>
+          </div>
+        </div>
+
+        <!-- FORM LOGIN -->
+        <form id="auth-login-form" onsubmit="window.AgroApp.handleLoginSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Email <span
+                class="text-red-500">*</span></label>
+            <input type="email" id="login-email" required placeholder="email@agroforge.com"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi (Password) <span
+                class="text-red-500">*</span></label>
+            <input type="password" id="login-password" required placeholder="Minimal 8 karakter"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+
+          <button type="submit" id="login-submit-btn"
+            class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/30 transition-all flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Masuk Sekarang</span>
+          </button>
+        </form>
+
+        <!-- FORM REGISTER -->
+        <form id="auth-register-form" onsubmit="window.AgroApp.handleRegisterSubmit(event)" class="space-y-3 hidden">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap <span
+                class="text-red-500">*</span></label>
+            <input type="text" id="reg-name" required placeholder="Contoh: Darma Lopi"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Email <span
+                class="text-red-500">*</span></label>
+            <input type="email" id="reg-email" required placeholder="darma@tani.com"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi (Min 8 Karakter) <span
+                class="text-red-500">*</span></label>
+            <input type="password" id="reg-password" required minlength="8" placeholder="••••••••"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Peran (Role)</label>
+              <select id="reg-role"
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+                <option value="pembeli">Pembeli</option>
+                <option value="penjual">Penjual</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Usaha / Farm</label>
+              <input type="text" id="reg-farm" placeholder="Opsional"
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+
+          <button type="submit" id="reg-submit-btn"
+            class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/30 transition-all flex items-center justify-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Daftar Akun Baru</span>
+          </button>
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: KONFIGURASI URL API BACKEND
+       ======================================================== -->
+  <div id="backend-config-modal" class="fixed inset-0 modal-backdrop z-50 hidden items-center justify-center p-4"
+    onclick="window.AgroApp.closeBackendConfigModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl p-6 overflow-hidden animate-fade-in"
+      onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-heading text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="server" class="w-4 h-4 text-emerald-600"></i>
+          Konfigurasi Endpoint Backend
+        </h3>
+        <button type="button" onclick="window.AgroApp.closeBackendConfigModal()"
+          class="p-1 text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500 mb-4">
+        Secara default sistem mengarah ke <code
+          class="font-mono bg-slate-100 text-slate-800 px-1 py-0.5 rounded">http://localhost:5000</code> sesuai <code
+          class="font-mono">backend/app.js</code>. Anda dapat mengubahnya jika server di-deploy ke Vercel atau port
+        lain.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">API Base URL</label>
+          <input type="url" id="api-base-url-input" placeholder="http://localhost:5000"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:bg-white focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div id="api-test-result" class="hidden p-3 rounded-xl text-xs font-mono"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="window.AgroApp.testApiConnection()"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+            Uji Ping
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window.AgroApp.resetApiBaseUrl()"
+              class="px-3 py-2 rounded-xl text-xs text-slate-500 hover:text-slate-800 font-semibold">
+              Reset Default
+            </button>
+            <button type="button" onclick="window.AgroApp.saveApiBaseUrl()"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+              Simpan & Muat Ulang
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Application Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+
+</html>

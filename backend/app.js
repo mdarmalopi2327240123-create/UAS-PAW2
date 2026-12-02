@@ -1,3 +1,5 @@
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 require('dotenv').config();
 
 const express = require('express');
@@ -24,7 +26,7 @@ const PORT = process.env.PORT || 5000;
 app.use(logger);
 app.use(cors({
   origin: process.env.CORS_ORIGIN || '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
 }));
 app.use(express.json());
 
@@ -34,27 +36,44 @@ app.use((req, res, next) => {
   next();
 });
 
-// ---------- Route dasar ----------
-app.get('/', (req, res) => {
-  res.json({
-    status: 'success',
-    message: 'AgroForge RESTful API Server berjalan lancar!',
-    developer: 'Darma Lopi',
-    version: '1.0.0',
-    endpoints: {
-      auth: '/auth',
-      products: '/products',
-      orders: '/orders',
-      admin: '/admin',
-    },
-  });
-});
+// Abaikan request favicon agar tidak memenuhi log 404
+app.get('/favicon.ico', (req, res) => res.status(204).end());
 
-// ---------- Route per modul ----------
+// ---------- Route per modul API ----------
 app.use('/auth', authRoutes);
 app.use('/products', productRoutes);
 app.use('/orders', orderRoutes);
 app.use('/admin', adminRoutes);
+
+const apiInfoPayload = {
+  status: 'success',
+  message: 'AgroForge RESTful API Server berjalan lancar!',
+  developer: 'Darma Lopi',
+  version: '1.0.0',
+  endpoints: {
+    auth: '/auth',
+    products: '/products',
+    orders: '/orders',
+    admin: '/admin',
+  },
+};
+
+// Endpoint info status API (selalu mengembalikan JSON)
+app.get('/api', (req, res) => {
+  res.json(apiInfoPayload);
+});
+
+// ---------- Sajikan Frontend secara statis agar menyatu ----------
+const frontendPath = path.join(__dirname, '../Frontend');
+app.use(express.static(frontendPath, { index: false }));
+
+// Jika diakses lewat browser (Accept: text/html), kirim Frontend; jika lewat API/fetch, kirim status JSON
+app.get('/', (req, res) => {
+  if (req.headers.accept && req.headers.accept.includes('text/html')) {
+    return res.sendFile(path.join(frontendPath, 'index.html'));
+  }
+  res.json(apiInfoPayload);
+});
 
 // ---------- Handler 404 dan error handler ----------
 app.use(notFoundHandler);

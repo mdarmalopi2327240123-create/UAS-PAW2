@@ -92,12 +92,11 @@ const productSchema = new mongoose.Schema({
   },
 });
 
-// Middleware sebelum simpan: jika id belum ada, isi dengan sku atau format PXXX
-productSchema.pre('save', function (next) {
+// Middleware sebelum simpan: jika id belum ada, isi dengan sku
+productSchema.pre('save', function () {
   if (!this.id) {
     this.id = this.sku;
   }
-  next();
 });
 
 module.exports = mongoose.model('Product', productSchema);

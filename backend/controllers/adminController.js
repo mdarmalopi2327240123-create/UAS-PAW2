@@ -30,15 +30,17 @@ exports.getComplaints = async (req, res) => {
 
 exports.createComplaint = async (req, res) => {
   const { user, issue } = req.body;
-  if (!user || !issue) throw errorHttp(400, 'user dan issue wajib diisi');
+  if (typeof user !== 'string' || !user.trim() || typeof issue !== 'string' || !issue.trim()) {
+    throw errorHttp(400, 'user dan issue wajib diisi');
+  }
 
-  const complaintId = `C-${String(Math.floor(Math.random() * 900) + 100)}`;
+  const complaintId = `C-${String(Math.floor(Math.random() * 9000) + 1000)}`;
   const date = new Date().toISOString().split('T')[0];
 
   const complaint = await Complaint.create({
     complaintId,
-    user,
-    issue,
+    user: user.trim(),
+    issue: issue.trim(),
     date,
     status: 'pending',
   });
@@ -48,8 +50,13 @@ exports.createComplaint = async (req, res) => {
 
 exports.resolveComplaint = async (req, res) => {
   const { id } = req.params;
+  const orQuery = [{ complaintId: id }];
+  if (/^[0-9a-fA-F]{24}$/.test(id)) {
+    orQuery.push({ _id: id });
+  }
+
   const complaint = await Complaint.findOneAndUpdate(
-    { $or: [{ complaintId: id }, { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }] },
+    { $or: orQuery },
     { status: 'resolved' },
     { returnDocument: 'after' }
   );

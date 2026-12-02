@@ -65,7 +65,7 @@ exports.register = async (req, res) => {
 exports.login = async (req, res) => {
   const { email, password } = req.body;
 
-  if (typeof email !== 'string' || typeof password !== 'string') {
+  if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
     throw errorHttp(400, 'email dan password wajib diisi');
   }
 

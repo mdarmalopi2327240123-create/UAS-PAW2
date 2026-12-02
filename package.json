@@ -1,0 +1,13 @@
+{
+  "name": "agroforge-project",
+  "version": "1.0.0",
+  "description": "AgroForge Fullstack Marketplace - Backend & Frontend Terpadu",
+  "scripts": {
+    "start": "node backend/app.js",
+    "dev": "npm --prefix backend run dev",
+    "seed": "npm --prefix backend run seed"
+  },
+  "keywords": ["agroforge", "express", "mongodb", "frontend"],
+  "author": "Darma Lopi",
+  "license": "ISC"
+}

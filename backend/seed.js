@@ -1,3 +1,5 @@
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
@@ -141,10 +143,13 @@ async function seed() {
 
     // 2. Seed Users
     console.log('Menyimpan Demo Users...');
+    const createdUsers = [];
     for (const u of DEMO_USERS) {
       const hashed = await bcrypt.hash(u.password, 10);
-      await User.create({ ...u, password: hashed });
+      const created = await User.create({ ...u, password: hashed });
+      createdUsers.push(created);
     }
+    const buyerUser = createdUsers.find((u) => u.role === 'pembeli');
 
     // 3. Seed Products
     console.log('Menyimpan Katalog Produk...');
@@ -158,6 +163,7 @@ async function seed() {
     console.log('Menyimpan Demo Pesanan...');
     await Order.create({
       orderId: 'AGF-2024-88421',
+      userId: buyerUser ? buyerUser._id : undefined,
       orderDate: '2026-09-18',
       items: [
         { product: SEED_PRODUCTS[0], quantity: 1 },

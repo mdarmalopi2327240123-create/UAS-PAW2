@@ -1,6 +1,14 @@
 const Order = require('../models/orderModel');
 const { errorHttp } = require('../middlewares/errorHandler');
 
+function buildOrderIdQuery(id) {
+  const orQuery = [{ orderId: id }];
+  if (/^[0-9a-fA-F]{24}$/.test(id)) {
+    orQuery.push({ _id: id });
+  }
+  return { $or: orQuery };
+}
+
 exports.getAll = async (req, res) => {
   const filter = {};
   // Jika pembeli biasa mengakses, hanya lihat pesanannya sendiri
@@ -14,19 +22,30 @@ exports.getAll = async (req, res) => {
 
 exports.getById = async (req, res) => {
   const { id } = req.params;
-  const order = await Order.findOne({
-    $or: [{ orderId: id }, { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }],
-  });
+  const order = await Order.findOne(buildOrderIdQuery(id));
 
   if (!order) throw errorHttp(404, 'Pesanan tidak ditemukan');
+
+  if (req.user && req.user.role === 'pembeli' && String(order.userId || '') !== req.user.id) {
+    throw errorHttp(403, 'Akses ditolak: Anda tidak dapat melihat pesanan pengguna lain');
+  }
+
   res.json(order);
 };
 
 exports.create = async (req, res) => {
-  const data = req.body;
+  const data = { ...req.body };
+  delete data._id;
+
+  if (!Array.isArray(data.items) || data.items.length === 0) {
+    throw errorHttp(400, 'items pesanan wajib diisi dan tidak boleh kosong');
+  }
+
+  // Pastikan status awal pesanan selalu 'processing' saat dibuat oleh pembeli
+  data.orderStatus = 'processing';
 
   if (!data.orderId) {
-    data.orderId = `AGF-2024-${String(Math.floor(Math.random() * 90000) + 10000)}`;
+    data.orderId = `AGF-2026-${String(Math.floor(Math.random() * 90000) + 10000)}`;
   }
   if (!data.orderDate) {
     data.orderDate = new Date().toISOString().split('T')[0];
@@ -54,7 +73,7 @@ exports.updateStatus = async (req, res) => {
   }
 
   const order = await Order.findOneAndUpdate(
-    { $or: [{ orderId: id }, { _id: id.match(/^[0-9a-fA-F]{24}$/) ? id : null }] },
+    buildOrderIdQuery(id),
     { orderStatus },
     { returnDocument: 'after' }
   );
